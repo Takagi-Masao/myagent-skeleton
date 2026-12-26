@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}会话列表 · myagent 轨迹{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>会话列表</h1>
+  <p class="muted">只读浏览 myagent 的 JSONL 轨迹 · 共 {{ sessions|length }} 条会话</p>
+</section>
+
+<section class="panel roots-panel">
+  <div class="panel-title">扫描目录</div>
+  <ul class="roots-list">
+    {% for r in roots %}<li><code>{{ r }}</code></li>{% endfor %}
+  </ul>
+  <form id="add-root-form" class="add-root" autocomplete="off">
+    <input id="add-root-input" type="text" placeholder="添加工作区目录 / sessions 目录 / .jsonl 文件…">
+    <button type="submit">添加目录</button>
+    <span id="add-root-msg" class="form-msg"></span>
+  </form>
+</section>
+
+{% if sessions %}
+<div class="list-toolbar">
+  <input id="session-search" type="search" placeholder="搜索任务、模型、工作区、状态…">
+  <span id="session-count" class="muted"></span>
+</div>
+<div class="session-list" id="session-list">
+{% for s in sessions %}
+  <a class="session-card" href="{{ url_for('session_page', session_id=s.id) }}"
+     data-search="{{ (s.task ~ ' ' ~ s.model ~ ' ' ~ s.workspace ~ ' ' ~ s.name ~ ' ' ~ s.exit_status) | lower }}">
+    <div class="sc-top">
+      <span class="status status-{{ (s.exit_status or 'incomplete')|lower }}">{{ s.exit_status or '未结束' }}</span>
+      <span class="sc-model">{{ s.model or '—' }}</span>
+      <span class="sc-time" data-ts="{{ s.started_at }}">{{ s.started_at[:16].replace('T', ' ') if s.started_at else '—' }}</span>
+    </div>
+    <div class="sc-task">{{ s.task or '(无任务描述)' }}</div>
+    <div class="sc-meta">
+      <span>步数 <b>{{ s.steps }}</b></span>
+      <span>工具 <b>{{ s.tool_calls }}</b></span>
+      <span class="{% if s.errors %}has-errors{% endif %}">错误 <b>{{ s.errors }}</b></span>
+      <span>tokens <b>{{ s.total_tokens }}</b></span>
+      <span>费用 <b>{% if s.cost is not none %}¥{{ '%.4f'|format(s.cost) }}{% else %}—{% endif %}</b></span>
+      <span>耗时 <b>{% if s.duration_s is not none %}{{ '%.1f'|format(s.duration_s) }} s{% else %}—{% endif %}</b></span>
+      <span class="sc-file">{{ s.name }}</span>
+    </div>
+    <div class="sc-workspace">{{ s.workspace }}</div>
+  </a>
+{% endfor %}
+</div>
+{% else %}
+<div class="empty panel">
+  <p class="empty-title">还没有找到任何会话</p>
+  <p class="muted">在某个工作区运行过 <code>python -m myagent run …</code> 后，轨迹会出现在 <code>&lt;workspace&gt;/.myagent/sessions/</code>。也可以在上面的输入框添加目录或 .jsonl 文件。</p>
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='gui.js') }}"></script>{% endblock %}

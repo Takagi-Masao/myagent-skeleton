@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ detail.summary.task or detail.summary.name }} · 轨迹{% endblock %}
+{% block content %}
+{% set s = detail.summary %}
+<nav class="crumbs"><a href="{{ url_for('index') }}">← 会话列表</a></nav>
+
+<section class="session-head">
+  <h1 class="task-title">{{ s.task or '(无任务描述)' }}</h1>
+  <div class="chips">
+    <span class="status status-{{ (s.exit_status or 'incomplete')|lower }}">{{ s.exit_status or '未结束' }}</span>
+    <span class="chip">{{ s.model or '—' }}</span>
+    <span class="chip">步数 {{ s.steps }}</span>
+    <span class="chip">工具 {{ s.tool_calls }}</span>
+    <span class="chip {% if s.errors %}chip-error{% endif %}">错误 {{ s.errors }}</span>
+    <span class="chip">tokens {{ s.total_tokens }}</span>
+    <span class="chip">{% if s.cost is not none %}¥{{ '%.4f'|format(s.cost) }}{% else %}费用 —{% endif %}</span>
+    <span class="chip">{% if s.duration_s is not none %}{{ '%.1f'|format(s.duration_s) }} s{% else %}—{% endif %}</span>
+  </div>
+  <details class="meta-details">
+    <summary>会话信息（文件 / 工作区 / 用量）</summary>
+    <dl class="kv">
+      <dt>文件</dt><dd><code>{{ s.path }}</code></dd>
+      <dt>工作区</dt><dd><code>{{ s.workspace or '—' }}</code></dd>
+      <dt>模型</dt><dd>{{ s.model or '—' }}</dd>
+      <dt>时间</dt><dd>{{ s.started_at }} → {{ s.ended_at }}</dd>
+      <dt>steps / runs</dt><dd>{{ s.steps }} steps · {{ s.runs }} run(s)</dd>
+      <dt>token 用量</dt><dd>prompt {{ s.prompt_tokens }} · completion {{ s.completion_tokens }} · total {{ s.total_tokens }}</dd>
+      <dt>事件 / 坏行</dt><dd>{{ s.event_count }} events · {{ s.malformed_lines }} malformed</dd>
+    </dl>
+  </details>
+</section>
+
+<section class="toolbar">
+  <div class="filters" role="group" aria-label="事件筛选">
+    <button type="button" class="filter is-active" data-filter="all">全部</button>
+    <button type="button" class="filter" data-filter="messages">消息</button>
+    <button type="button" class="filter" data-filter="tools">工具</button>
+    <button type="button" class="filter" data-filter="errors">错误</button>
+  </div>
+  <input id="event-search" type="search" placeholder="在事件里搜索…" autocomplete="off">
+  <span id="event-count" class="muted"></span>
+</section>
+
+<div id="timeline" class="timeline" aria-live="polite"></div>
+
+<script id="session-data" type="application/json">{{ detail | tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='gui.js') }}"></script>{% endblock %}

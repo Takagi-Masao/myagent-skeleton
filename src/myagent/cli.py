@@ -183,6 +183,18 @@ def _cmd_doctor(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _cmd_gui(args: argparse.Namespace) -> int:
+    try:
+        from .gui.app import run_viewer
+    except ModuleNotFoundError as exc:  # flask is an optional dependency
+        if "flask" in str(exc).lower():
+            print("[gui] Flask is required: python -m pip install flask", file=sys.stderr)
+            return 2
+        raise
+    roots = args.root or ["."]
+    return run_viewer(roots, host=args.host, port=args.port, open_browser=not args.no_browser)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="myagent", description="A minimal coding agent for the AI lab course.")
     parser.add_argument("--version", action="version", version=f"myagent {__version__}")
@@ -217,6 +229,18 @@ def build_parser() -> argparse.ArgumentParser:
     trace = sub.add_parser("trace", help="render a JSONL session")
     trace.add_argument("path")
     trace.set_defaults(func=_cmd_trace)
+
+    gui = sub.add_parser("gui", help="start the local read-only trace viewer (Flask)")
+    gui.add_argument(
+        "--root",
+        action="append",
+        default=None,
+        help="workspace dir, sessions dir or .jsonl file to index (repeatable; default: current directory)",
+    )
+    gui.add_argument("--host", default="127.0.0.1")
+    gui.add_argument("--port", type=int, default=5055)
+    gui.add_argument("--no-browser", action="store_true", help="do not open a browser window")
+    gui.set_defaults(func=_cmd_gui)
     return parser
 
 

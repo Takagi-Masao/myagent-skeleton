@@ -13,6 +13,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]
+gui = ["flask>=3.0"]
 
 [project.scripts]
 myagent = "myagent.cli:main"
@@ -21,7 +22,7 @@ myagent = "myagent.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-myagent = ["prompts/*.md"]
+myagent = ["prompts/*.md", "gui/templates/*.html", "gui/static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
