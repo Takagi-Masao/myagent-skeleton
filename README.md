@@ -55,7 +55,7 @@ python -m myagent doctor
 
 复制 `.env.example` 为 `.env`，填自己的 key：
 
-```
+```text
 MYAGENT_PROVIDER=dashscope
 MYAGENT_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
 MYAGENT_API_KEY=sk-...
@@ -64,7 +64,7 @@ MYAGENT_MODEL=qwen3.8-flash
 
 DeepSeek：
 
-```
+```text
 MYAGENT_PROVIDER=deepseek
 MYAGENT_BASE_URL=https://api.deepseek.com/v1
 MYAGENT_API_KEY=sk-...
@@ -86,20 +86,18 @@ python -m myagent trace .myagent/sessions/<file>.jsonl
 Windows 上把 `python` 换成你实际用的解释器（`.venv\Scripts\python.exe`、`uv run`、`conda run` 都可以）。
 
 > 第一次来先读：`../course/实验指导书-第2次课.md`（从 C 到 Python、环境配置、H1/H2 步骤、求助模板）。
-
 > 从骨架根目录用 `--workspace quests/01_env_report` 跑 agent 时，根目录 `.env` 会被自动读取；但 `check.py` 要 `cd` 到 quest 目录里跑（它检查当前目录的产物）。
 
 ## 4. 你真正要写的代码
 
-
-| 位置                                     | 级别          | 写什么                                                |
-| ------------------------------------------ | --------------- | ------------------------------------------------------- |
-| `src/myagent/agent.py::step` / `run`     | Bronze        | 模型调用 → 工具执行 → 观察回填 → 循环              |
-| `src/myagent/tools/registry.py::execute` | Bronze        | 工具分发、参数校验、异常/超时/截断 → observation     |
-| `src/myagent/tools/python_tool.py::run`  | Bronze        | 用 `sys.executable` 跑 Python 代码/文件，超时杀进程树 |
-| `src/myagent/session.py::resume`         | Silver        | 从 `.jsonl` 断点恢复                                  |
-| `src/myagent/context.py::maybe_compact`  | Gold          | 上下文压缩                                            |
-| `src/myagent/agent.py::should_stop`      | Bronze/Silver | 已经给了一个能用的版本；可以改                        |
+| 位置                                       | 级别          | 写什么                                                |
+| ------------------------------------------ | ------------- | ----------------------------------------------------- |
+| `src/myagent/agent.py::step` / `run`       | Bronze        | 模型调用 → 工具执行 → 观察回填 → 循环                 |
+| `src/myagent/tools/registry.py::execute`   | Bronze        | 工具分发、参数校验、异常/超时/截断 → observation      |
+| `src/myagent/tools/python_tool.py::run`    | Bronze        | 用 `sys.executable` 跑 Python 代码/文件，超时杀进程树 |
+| `src/myagent/session.py::resume`           | Silver        | 从 `.jsonl` 断点恢复                                  |
+| `src/myagent/context.py::maybe_compact`    | Gold          | 上下文压缩                                            |
+| `src/myagent/agent.py::should_stop`        | Bronze/Silver | 已经给了一个能用的版本；可以改                        |
 
 `src/myagent/tools/shell.py` **已经给好**：Windows PowerShell 和 POSIX bash 两个后端。你只需要跑本机测试；不需要为了“跨平台”去改另一个后端。
 
